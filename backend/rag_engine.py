@@ -29,7 +29,7 @@ from question_bank import LEARNING_RESOURCES
 # meaningful vocabulary to match free-text queries against, since a bare
 # bucket name like "dsa" or "hr" has almost no text to match on by itself.
 _BUCKET_TAGS: Dict[str, str] = {
-    "programming": "programming coding style clean code syntax software engineering fundamentals",
+    "programming": "programming coding style clean code syntax software engineering fundamentals object oriented programming oop classes objects inheritance polymorphism encapsulation abstraction",
     "dsa": "data structures algorithms arrays linked lists trees graphs sorting recursion "
            "dynamic programming big-o time complexity space complexity leetcode coding problems",
     "frontend": "frontend react css html javascript typescript user interface web components next.js",
@@ -142,11 +142,38 @@ _LABEL_WORDS = {
 }
 
 
+# Expand common technical abbreviations so short queries can match the
+# descriptive vocabulary used in the learning-resource knowledge base.
+_QUERY_EXPANSIONS = {
+    "dsa": "data structures algorithms",
+    "oop": "object oriented programming classes objects inheritance polymorphism encapsulation abstraction",
+    "dbms": "database sql",
+    "ml": "machine learning",
+    "dl": "deep learning",
+    "nlp": "natural language processing",
+    "cv": "computer vision",
+    "genai": "generative artificial intelligence large language models",
+    "api": "backend rest api server",
+    "ui": "frontend user interface web",
+    "ai": "artificial intelligence machine learning",
+}
+
+
 def _clean_query(query: str) -> str:
-    """Removes interview-label words so only the subject matter is left (falls back to the raw query if nothing remains)."""
+    """Removes interview labels and expands common technical abbreviations."""
     cleaned = _LABEL_PHRASES.sub(" ", query or "")
     kept = [t for t in _tokenize(cleaned) if t not in _LABEL_WORDS]
-    return " ".join(kept) if kept else (query or "")
+
+    if not kept:
+        return query or ""
+
+    expanded = []
+    for token in kept:
+        expanded.append(token)
+        if token in _QUERY_EXPANSIONS:
+            expanded.extend(_tokenize(_QUERY_EXPANSIONS[token]))
+
+    return " ".join(expanded)
 
 
 def retrieve_resources(query: str, top_k: int = 3, min_score: float = 0.05) -> List[str]:
@@ -162,4 +189,3 @@ def retrieve_resources_detailed(query: str, top_k: int = 3, min_score: float = 0
     """Same as retrieve_resources but keeps the bucket + relevance score, for
     callers that want to log/inspect what was retrieved and why."""
     return _INDEX.query(_clean_query(query), top_k=top_k, min_score=min_score)
-
