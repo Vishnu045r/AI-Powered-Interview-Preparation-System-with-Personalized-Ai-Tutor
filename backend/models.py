@@ -28,6 +28,9 @@ class Resume(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     candidate_name = Column(String, default="Candidate")
+    profile_version = Column(Integer, nullable=True)
+    coursework = Column(JSON, default=list)
+    content_hash = Column(String(64), nullable=True)
     filename = Column(String)
     extracted_text = Column(Text)
     skills = Column(JSON, default=list)              # display names, e.g. ["Python", "React"]
@@ -55,9 +58,12 @@ class InterviewSession(Base):
     num_questions = Column(Integer, default=5)
     overall_score = Column(Float, default=0.0)
     status = Column(String, default="in_progress")   # in_progress | completed
+    hr_plan = Column(JSON, nullable=True)
+    final_report = Column(JSON, nullable=True)
     resume_skills_snapshot = Column(JSON, default=list)
     projects_snapshot = Column(JSON, default=list)
     education_snapshot = Column(JSON, default=list)
+    coursework_snapshot = Column(JSON, nullable=True)
     experience_snapshot = Column(JSON, default=list)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -76,6 +82,7 @@ class Question(Base):
     order_index = Column(Integer, default=0)
     stage = Column(String, default="hr")             # hr | coding
     skill_key = Column(String, nullable=True)
+    coach_used = Column(Integer, nullable=True)
     problem_details = Column(JSON, nullable=True)    # For coding problems: examples, constraints, templates, hints
 
     session = relationship("InterviewSession", back_populates="questions")
@@ -89,6 +96,7 @@ class Answer(Base):
     question_id = Column(Integer, ForeignKey("questions.id"), nullable=False)
     answer_text = Column(Text)
     code_submission = Column(Text, nullable=True)
+    coding_result = Column(JSON, nullable=True)
     code_language = Column(String, nullable=True)
     time_complexity = Column(String, nullable=True)
     space_complexity = Column(String, nullable=True)
@@ -99,4 +107,3 @@ class Answer(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     question = relationship("Question", back_populates="answer")
-

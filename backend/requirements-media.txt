@@ -1,0 +1,11 @@
+# Optional add-ons: resume input as IMAGES / SCANNED PDFs (OCR) and AUDIO / VIDEO (speech-to-text).
+# PDF, DOCX and TXT work without these. Install inside your ACTIVATED virtual environment:
+#
+#       pip install -r requirements-media.txt
+#
+# Then restart the server. Everything runs locally on your laptop (offline), except that the speech model
+# (about 150 MB) is downloaded once, the first time you upload an audio/video file.
+
+rapidocr-onnxruntime>=1.3        # OCR for photos / screenshots / scanned PDFs (bundled models, no separate program needed)
+faster-whisper>=1.0              # speech-to-text for audio and video
+av>=15,<17                       # audio/video decoder used by faster-whisper (v19+ is NOT compatible, so it is capped)

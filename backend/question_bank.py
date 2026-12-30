@@ -198,7 +198,7 @@ CODING_PROBLEM_BANK: List[Dict[str, Any]] = [
         ],
         "starter_templates": {
             "python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\n\ndef reverseList(head):\n    # Write your solution here\n    pass\n",
-            "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) { this.val = val; this.next = next; }\n */\nfunction reverseList(head) {\n    // Write your solution here\n    \n}\n",
+            "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) { this.val = val; this.next = next; }\n */\nfunction reverseList(head) {\n    // Write your solution here\n    \n    return null;\n}\n",
             "java": "class Solution {\n    public ListNode reverseList(ListNode head) {\n        // Write your solution here\n        return null;\n    }\n}\n",
             "cpp": "class Solution {\npublic:\n    ListNode* reverseList(ListNode* head) {\n        // Write your solution here\n        return nullptr;\n    }\n};\n"
         },
@@ -209,7 +209,7 @@ CODING_PROBLEM_BANK: List[Dict[str, Any]] = [
     },
     {
         "id": "longest-substring-without-repeating-characters",
-        "exec_spec": {'function_name': 'lengthOfLongestSubstring', 'kind': 'simple', 'tests': [{'args': ['abcabcbb'], 'expected': 3}, {'args': ['pwwkew'], 'expected': 3}, {'args': ['bbbbb'], 'expected': 1}]},
+        "exec_spec": {'function_name': 'lengthOfLongestSubstring', 'kind': 'simple', 'tests': [{'args': ['abcabcbb'], 'expected': 3}, {'args': ['bbbbb'], 'expected': 1}, {'args': ['pwwkew'], 'expected': 3}]},
         "title": "Longest Substring Without Repeating Characters",
         "topic": "Sliding Window & Hash Set",
         "difficulty": "medium",
@@ -362,7 +362,7 @@ CODING_PROBLEM_BANK: List[Dict[str, Any]] = [
     },
     {
         "id": "number-of-islands",
-        "exec_spec": {'function_name': 'numIslands', 'kind': 'simple', 'tests': [{'args': [[['1', '1', '0'], ['1', '1', '0'], ['0', '0', '1']]], 'expected': 2}]},
+        "exec_spec": {'function_name': 'numIslands', 'kind': 'simple', 'tests': [{'args': [[list('11110'),list('11010'),list('11000'),list('00000')]], 'expected': 1}, {'args': [[['1', '1', '0'], ['1', '1', '0'], ['0', '0', '1']]], 'expected': 2}]},
         "title": "Number of Islands",
         "topic": "Graph & BFS/DFS",
         "difficulty": "medium",
@@ -453,8 +453,8 @@ CODING_PROBLEM_BANK: List[Dict[str, Any]] = [
             "Alternatively, use Divide and Conquer to merge lists pairwise like Merge Sort."
         ],
         "starter_templates": {
-            "python": "def mergeKLists(lists: list) -> list:\n    # Write your solution here\n    pass\n",
-            "javascript": "function mergeKLists(lists) {\n    // Write your solution here\n    \n}\n",
+            "python": "def mergeKLists(lists: list):\n    # Write your solution here\n    pass\n",
+            "javascript": "function mergeKLists(lists) {\n    // Write your solution here\n    \n    return null;\n}\n",
             "java": "class Solution {\n    public ListNode mergeKLists(ListNode[] lists) {\n        // Write your solution here\n        return null;\n    }\n}\n",
             "cpp": "class Solution {\npublic:\n    ListNode* mergeKLists(std::vector<ListNode*>& lists) {\n        // Write your solution here\n        return nullptr;\n    }\n};\n"
         },
@@ -564,11 +564,8 @@ def get_coding_problems(difficulty: str = "medium", count: int = 3, topic: Optio
     if topic:
         pool = [p for p in pool if topic.lower() in p["topic"].lower()] or pool
 
-    # Filter by difficulty or include adjacent difficulty
+    # Keep the selected difficulty even when the pool is short.
     matched = [p for p in pool if p["difficulty"] == difficulty]
-    if len(matched) < count:
-        matched += [p for p in pool if p not in matched]
-
     return matched[:count]
 
 
@@ -627,4 +624,3 @@ def get_hr_questions(count: int = 5, projects: Optional[List[Dict[str, Any]]] = 
         })
 
     return selected[:count]
-

@@ -55,6 +55,19 @@ def _sanitize(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+def _practice_details(pdf, row, width):
+    from roadmap import BOOKS
+    for label, key in [("Recent evidence", "reason"), ("Practice", "exercise"),
+                       ("Milestone", "milestone"), ("Optional AI tip", "ai_tip")]:
+        if row.get(key):
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(width, 4.5, _sanitize(f"{label}: {row[key]}"))
+    pdf.set_x(pdf.l_margin)
+    urls = dict(BOOKS)
+    for title in row.get("resources", []):
+        pdf.cell(width, 4.5, _sanitize(f"   * {title}"), ln=True, link=urls.get(str(title), ""))
+
+
 # 1. Interview Performance & Roadmap PDF
 # ---------------------------------------------------------------------------
 
@@ -66,7 +79,11 @@ def generate_interview_report_pdf(
     answers: List[Dict[str, Any]]
 ) -> str:
     """Builds an interview performance report with question & code review + study roadmap."""
-    pdf = InterviewIQPDF(subtitle=f"Mock Interview Report: {session_info.get('role', 'Engineering')}")
+    if session_info.get("mode") == "hr":
+        from interview_pdf import render
+        return render(session_info, overall_score, topic_breakdown, roadmap, answers, OUTPUT_DIR)
+    mode_title = "Coding / DSA" if session_info.get("mode") == "technical" else "AI Interview"
+    pdf = InterviewIQPDF(subtitle=f"Mock Interview Report: {session_info.get('role') or mode_title}")
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.add_page()
 
@@ -88,16 +105,26 @@ def generate_interview_report_pdf(
     pdf.set_xy(pdf.l_margin + 4, pdf.get_y() + 2)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(60, 75, 90)
-    mode_label = "Technical (Coding / DSA)" if session_info.get("mode") == "technical" else "HR & Behavioral Interview"
+    mode_label = "Technical (Coding / DSA)" if session_info.get("mode") == "technical" else "AI Interview Mode"
     meta_line = f"Role: {session_info.get('role', '')}  |  Company: {session_info.get('company', 'General')}  |  Mode: {mode_label}  |  Difficulty: {session_info.get('difficulty', 'medium').capitalize()}"
+    if session_info.get("mode") == "technical" and not session_info.get("role"):
+        meta_line = f"Mode: {mode_label}  |  Difficulty: {session_info['difficulty'].capitalize()}"
     pdf.cell(content_w - 8, 5, _sanitize(meta_line), ln=True)
 
     pdf.set_xy(pdf.l_margin + 4, pdf.get_y() + 1)
-    status_text = "Strong Performance (Recommended for Hire)" if overall_score >= 7.5 else ("Solid Foundation (Minor Refinements Needed)" if overall_score >= 5.0 else "Focus Area Required (Follow Roadmap Below)")
+    status_text = "Strong practice score" if overall_score >= 7.5 else ("Solid Foundation (Minor Refinements Needed)" if overall_score >= 5.0 else "Focus Area Required (Follow Roadmap Below)")
+    report=session_info.get("report")
+    if report:
+        status_text=f"{report['status'].replace('_',' ').title()} | {report['asked']} asked, {report['answered']} answered, {report['planned']} planned"
     pdf.cell(content_w - 8, 5, _sanitize(f"Assessment Status: {status_text}"), ln=True)
 
     pdf.set_y(pdf.get_y() + 8)
 
+    if report:
+        pdf.multi_cell(content_w,5,_sanitize(report["criteria"]))
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(content_w,5,_sanitize(" | ".join(f"{k}: {v}/10" for k,v in report["dimensions"].items())))
+        pdf.set_x(pdf.l_margin)
     # Topic Breakdown
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(15, 23, 32)
@@ -132,8 +159,9 @@ def generate_interview_report_pdf(
             pdf.cell(content_w, 5, _sanitize(f"   * {item['topic'].title()}  [{item['priority']} Priority - Avg {item['average_score']}/10]"), ln=True)
             pdf.set_font("Helvetica", "", 8.5)
             pdf.set_text_color(70, 85, 100)
-            for res in item["resources"]:
-                pdf.cell(content_w, 4.5, _sanitize(f"       -> {res}"), ln=True)
+            if item.get("stage"):
+                pdf.cell(content_w, 5, _sanitize(f"{item['stage']} - {item['duration']}"), ln=True)
+            _practice_details(pdf, item, content_w)
             pdf.ln(1)
 
     pdf.ln(4)
@@ -173,7 +201,12 @@ def generate_interview_report_pdf(
 
         pdf.set_font("Helvetica", "", 8.5)
         pdf.set_text_color(40, 80, 120)
-        pdf.multi_cell(content_w, 4.5, _sanitize(f"AI Feedback: {ans.get('feedback', '')}"))
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(content_w, 4.5, _sanitize(f"Feedback: {ans.get('feedback', '')}"))
+        for key,label in (("strengths","Strengths"),("improvement_tip","Next step"),("suggested_answer","Answer outline")):
+            if ans.get(key):
+                pdf.set_x(pdf.l_margin)
+                pdf.multi_cell(content_w,4.5,_sanitize(f"{label}: {ans[key]}"))
         pdf.ln(3)
 
     filename = f"InterviewIQ_Report_Session_{session_info.get('id', 'x')}.pdf"
@@ -267,10 +300,8 @@ def generate_career_roadmap_pdf(career_data: Dict[str, Any]) -> str:
 
         pdf.set_font("Helvetica", "B", 8)
         pdf.set_text_color(60, 80, 100)
-        pdf.cell(content_w, 4, "Recommended Curated Resources:", ln=True)
         pdf.set_font("Helvetica", "", 8)
-        for res in phase.get("resources", []):
-            pdf.cell(content_w, 4, _sanitize(f"   * {res}"), ln=True)
+        _practice_details(pdf, phase, content_w)
         pdf.ln(2)
 
     pdf.ln(2)
@@ -291,4 +322,3 @@ def generate_career_roadmap_pdf(career_data: Dict[str, Any]) -> str:
     filepath = os.path.join(OUTPUT_DIR, filename)
     pdf.output(filepath)
     return filepath
-
